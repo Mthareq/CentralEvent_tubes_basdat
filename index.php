@@ -1,2 +1,3 @@
 <?php
-header('Location: /modul/dashboard.php');
+header('Location: pages/login.php');
+exit;
