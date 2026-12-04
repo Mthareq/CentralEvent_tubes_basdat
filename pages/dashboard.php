@@ -1,5 +1,73 @@
 <?php
-$pageTitle = 'Dashboard Admin';
+/**
+ * Dashboard — tiga tampilan berdasarkan role (FRONTEND SAJA).
+ *
+ * Layer FigCraft:
+ *  admin   -> (dashboard admin yang sudah ada)
+ *  ketua   -> Dashboard Ketua Divisi
+ *  anggota -> Dashboard Panitia (Anggota)
+ *
+ * Semua variabel di bawah nanti diisi oleh function/func_dashboard.php.
+ * $role juga akan ditentukan backend sebelum halaman ini dirender.
+ */
+
+$pageTitle = 'Dashboard';
+
+/* ---------------------------------------------------------------------------
+ * Role & data (kosong — akan disediakan function/func_dashboard.php)
+ * ------------------------------------------------------------------------- */
+$role = 'admin';
+
+$adminKpis       = []; // ['label', 'value', 'note', 'noteTone', 'tone', 'icon', 'progress' => null|0-100]
+$adminDivisi     = []; // ['divisi', 'koordinator', 'totalTugas', 'status', 'tone']
+$adminActivities = []; // ['user', 'time', 'text', 'tag', 'tone']
+
+// Fallback: tetap tampilkan 4 kartu dengan nilai 0 saat data belum ada.
+if (empty($adminKpis)) {
+    $adminKpis = [
+        ['label' => 'Total Divisi', 'value' => 0, 'note' => 'Belum ada data', 'noteTone' => 'muted', 'tone' => 'primary',   'icon' => 'layers', 'progress' => null],
+        ['label' => 'Total Panitia Aktif', 'value' => 0, 'note' => 'Belum ada data', 'noteTone' => 'muted', 'tone' => 'secondary', 'icon' => 'users',  'progress' => null],
+        ['label' => 'Jobdesk Selesai', 'value' => '0%', 'note' => 'Belum ada data', 'noteTone' => 'muted', 'tone' => 'primary',   'icon' => 'check',  'progress' => 0],
+        ['label' => 'Permintaan Barang Menunggu', 'value' => 0, 'note' => 'Belum ada data', 'noteTone' => 'muted', 'tone' => 'accent',    'icon' => 'box',    'progress' => null],
+    ];
+}
+
+$ketuaDivision  = 'Divisi Logistik';
+$ketuaSummary   = [
+    'title' => 'Ringkasan Operasional Divisi Logistik',
+    'desc'  => 'Kelola distribusi tugas anggota, pantau tenggat waktu perlengkapan, dan tinjau pengajuan barang divisi.',
+];
+$ketuaKpis      = []; // ['label', 'value', 'note', 'tone', 'icon']
+$ketuaJobdesk   = []; // ['title', 'priority', 'team' => [], 'deadline', 'status']
+$ketuaPengajuan = []; // ['title', 'by', 'status', 'tone']
+$ketuaPantauan  = []; // ['divisi', 'koordinator', 'progress', 'tone']
+
+// Fallback: tetap tampilkan 3 kartu metrik divisi dengan nilai 0 saat data belum ada.
+if (empty($ketuaKpis)) {
+    $ketuaKpis = [
+        ['label' => 'Jobdesk Divisi Logistik', 'value' => 0, 'note' => 'Belum ada data', 'tone' => 'secondary', 'icon' => 'check'],
+        ['label' => 'Belum Ditugaskan',       'value' => 0, 'note' => 'Belum ada data', 'tone' => 'accent',    'icon' => 'user-plus'],
+        ['label' => 'Permintaan Barang Divisi', 'value' => 0, 'note' => 'Belum ada data', 'tone' => 'secondary', 'icon' => 'box'],
+    ];
+}
+
+$anggotaSummary = [
+    'title' => 'Ringkasan Tugas Saya',
+    'desc'  => 'Perbarui progres tugas Anda atau ajukan kebutuhan barang ke Divisi Logistik.',
+];
+$anggotaKpis    = []; // ['label', 'value', 'note', 'tone', 'icon', 'highlight']
+$anggotaTasks   = []; // ['divisi', 'peran', 'priority', 'title', 'desc', 'deadline', 'status']
+$anggotaAllRows = []; // ['title', 'divisi', 'team' => [], 'status']
+
+// Fallback: tetap tampilkan 3 kartu metrik dengan nilai 0 saat data belum ada.
+if (empty($anggotaKpis)) {
+    $anggotaKpis = [
+        ['label' => 'Tugas Saya Aktif', 'value' => 0, 'note' => 'Belum ada data', 'tone' => 'secondary', 'icon' => 'check',    'highlight' => false],
+        ['label' => 'Mendekati Deadline', 'value' => 0, 'note' => 'Belum ada data', 'tone' => 'accent',    'icon' => 'clock',   'highlight' => true],
+        ['label' => 'Pengajuan Barang Saya', 'value' => 0, 'note' => 'Belum ada data', 'tone' => 'secondary', 'icon' => 'box',  'highlight' => false],
+    ];
+}
+
 require_once __DIR__ . '/../includes/header.php';
 ?>
 <!-- ==================== MAIN ==================== -->
@@ -11,149 +79,327 @@ require_once __DIR__ . '/../includes/header.php';
     <!-- ================= CONTENT ================= -->
     <section class="overflow-y-auto pt-6">
 
-        <!-- ================= HEADER ================= -->
-        <header class="mb-6 flex items-center justify-between px-6">
-            <div class="flex items-center gap-3">
-                <!-- Mobile hamburger (FigCraft: menu icon) -->
-                <button id="sidebarToggle" type="button"
-                        class="flex h-10 w-10 items-center justify-center rounded-[10px] text-ink transition hover:bg-cream lg:hidden"
-                        aria-label="Buka menu" aria-expanded="false" aria-controls="sidebar"
-                        onclick="toggleSidebar()">
-                    <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                        <path d="M3 12h18M3 6h18M3 18h18"/>
-                    </svg>
-                </button>
-                <svg class="h-6 w-6 text-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                    <rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>
-                </svg>
-                <h2 class="text-2xl font-bold tracking-tight text-ink">Dashboard</h2>
-            </div>
+        <?php if ($role === 'admin'): ?>
+            <!-- ============================================================
+                ADMIN — Dashboard Admin (FigCraft: Dashboard Admin)
+                ============================================================ -->
+            <section class="px-6 pb-10">
 
-            <div class="flex items-center gap-3">
-                <button class="relative rounded-full hover:bg-cream transition" aria-label="Notifikasi">
-                    <svg class="h-5 w-5 text-ink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
-                        <path d="M18 8A6 6 0 0 0 6 8c0 7 9 13 9 13s-9-6-9-13A6 6 0 0 0 18 8z"/>
-                        <path d="M13.71 2l1.42 1.42M1 12a11 11 0 1 1 21.99 22"/>
-                    </svg>
-                    <span class="absolute -top-1 -right-1 h-2 w-2 rounded-full bg-primary"></span>
-                </button>
-                <button class="relative rounded-full hover:bg-cream transition" aria-label="Setelan">
-                    <svg class="h-5 w-5 text-ink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                        <circle cx="12" cy="12" r="3"/><path d="M19 14c1.49-1.46 1.49-3.79 0-5.25a1.5 1.5 0 0 0-1.5-1.5H5a1.5 1.5 0 0 0-1.5 1.5c0 1.46 1.49 3.79 0 5.25"/>
-                    </svg>
-                </button>
-            </div>
-        </header>
-
-        <!-- ================= STATS ROW ================= -->
-        <section class="mb-8 px-6">
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                <!-- Stat Card 1: Jobdesk Aktif -->
-                <div class="rounded-2xl bg-white p-4 shadow-card hover:shadow-lg transition">
-                    <p class="text-muted text-sm">Jobdesk Aktif</p>
-                    <p class="text-3xl font-bold text-primary">12</p>
-                    <p class="text-sm text-muted mt-1">dari 18 total</p>
-                </div>
-
-                <!-- Stat Card 2: Permintaan Barang -->
-                <div class="rounded-2xl bg-white p-4 shadow-card hover:shadow-lg transition">
-                    <p class="text-muted text-sm">Permintaan Barang</p>
-                    <p class="text-3xl font-bold text-accent">5</p>
-                    <p class="text-sm text-muted mt-1">menunggu proses</p>
-                </div>
-
-                <!-- Stat Card 3: Inventaris -->
-                <div class="rounded-2xl bg-white p-4 shadow-card hover:shadow-lg transition">
-                    <p class="text-muted text-sm">Inventaris</p>
-                    <p class="text-3xl font-bold text-secondary">24</p>
-                    <p class="text-sm text-muted mt-1">barang terdaftar</p>
-                </div>
-
-                <!-- Stat Card 4: Anggota Aktif -->
-                <div class="rounded-2xl bg-white p-4 shadow-card hover:shadow-lg transition">
-                    <p class="text-muted text-sm">Anggota Aktif</p>
-                    <p class="text-3xl font-bold text-primary">8</p>
-                    <p class="text-sm text-muted mt-1">terdaftar sistem</p>
-                </div>
-            </div>
-        </section>
-
-        <!-- ================= CONTENT ROW ================= -->
-        <section class="px-6 py-8 grid grid-cols-1 lg:grid-cols-2 gap-8">
-
-            <!-- Chart Area (left larger) -->
-            <div>
-                <h3 class="text-lg font-semibold text-ink mb-4">Progres Jobdesk</h3>
-                <div class="rounded-2xl bg-white p-6 shadow-card" style="height: 300px;">
-                    <div class="h-full flex items-center justify-center text-muted" style="font-size: 14px;">
-                        <svg class="h-12 w-12 text-secondary/50 mb-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                            <path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
-                        </svg>
-                        <p class="text-lg" style="color: #8ECDDD;">Data sedang dimuat</p>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Content Area (right) -->
-            <div>
-                <h3 class="text-lg font-semibold text-ink mb-4">Ringkasan Kegiatan</h3>
-                <p class="text-base text-muted mb-4">
-                    Selamat datang di dashboard admin. Gunakan navigasi kiri untuk mengelola
-                    user, divisi, jobdesk, permintaan barang, dan inventaris.
-                </p>
-
-                <!-- Recent Activity -->
-                <div class="rounded-2xl bg-white p-6 shadow-card">
-                    <div class="flex items-center justify-between mb-4">
-                        <h4 class="font-semibold text-ink">Aktivitas Terbaru</h4>
-                        <a href="../pages/riwayat.php" class="text-sm text-primary hover:underline">Lihat semua</a>
-                    </div>
-
-                    <div class="space-y-3" id="recentActivities">
-                        <div class="flex items-center gap-3 p-3 rounded-lg bg-cream">
-                            <div class="h-8 w-8 rounded bg-primary flex items-center justify-center">
-                                <svg class="h-4 w-4 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                                    <path d="M13 2L3 14h4l10 10L13 2z"/>
-                                </svg>
+                <!-- Ringkasan metrik admin -->
+                <div class="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                    <?php foreach ($adminKpis as $kpi): ?>
+                        <div class="rounded-2xl border border-secondary/50 bg-white p-5 shadow-card">
+                            <div class="flex items-start justify-between gap-3">
+                                <p class="text-sm font-medium text-muted"><?= e($kpi['label']) ?></p>
+                                <span class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] <?= ($kpi['tone'] ?? 'primary') === 'accent' ? 'bg-accent text-primary' : (($kpi['tone'] ?? '') === 'secondary' ? 'bg-secondary text-primary' : 'bg-primary text-white') ?>">
+                                    <?= icon($kpi['icon'] ?? 'check', 'h-5 w-5') ?>
+                                </span>
                             </div>
-                            <div>
-                                <p class="font-medium text-ink">Jobdesk baru ditambahkan</p>
-                                <p class="text-xs text-muted">1 menit lalu</p>
+                            <div class="mt-5 flex items-end justify-between gap-2">
+                                <p class="text-4xl font-bold text-primary"><?= e($kpi['value']) ?></p>
+                                <?= chip($kpi['note'], $kpi['noteTone'] ?? 'muted') ?>
                             </div>
+                            <?php if (isset($kpi['progress'])): ?>
+                                <div class="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-secondary/40">
+                                    <div class="h-full rounded-full bg-primary" style="width: <?= (float) $kpi['progress'] ?>%"></div>
+                                </div>
+                            <?php endif; ?>
                         </div>
+                    <?php endforeach; ?>
+                </div>
 
-                        <div class="flex items-center gap-3 p-3 rounded-lg bg-cream">
-                            <div class="h-8 w-8 rounded bg-accent flex items-center justify-center">
-                                <svg class="h-4 w-4 text-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                                    <circle cx="12" cy="12" r="10"/><path d="M8 14l2-2l4.5 4.5"/>
-                                </svg>
-                            </div>
+                <!-- Progres divisi & riwayat aktivitas -->
+                <div class="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1.85fr)_minmax(0,1fr)]">
+                    <div class="overflow-hidden rounded-2xl border border-secondary/50 bg-white shadow-card">
+                        <div class="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
                             <div>
-                                <p class="font-medium text-ink">Permintaan barang diterima</p>
-                                <p class="text-xs text-muted">5 menit lalu</p>
+                                <h2 class="text-base font-semibold text-ink">Progres Jobdesk Lintas Divisi</h2>
+                                <p class="mt-0.5 text-xs text-muted">Rekapitulasi tugas dan status penyelesaian tiap divisi</p>
                             </div>
+                            <button type="button" class="inline-flex h-9 items-center gap-1.5 rounded-[10px] bg-accent px-3 text-xs font-bold text-primary transition hover:bg-[#F5BE58]">
+                                <?= icon('plus', 'h-3.5 w-3.5') ?> Tambah Divisi
+                            </button>
                         </div>
-
-                        <div class="flex items-center gap-3 p-3 rounded-lg bg-cream">
-                            <div class="h-8 w-8 rounded bg-secondary flex items-center justify-center">
-                                <svg class="h-4 w-4 text-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                                    <rect x="3" y="3" width="18" height="18" rx="2"/>
-                                </svg>
-                            </div>
-                            <div>
-                                <p class="font-medium text-ink">User login berhasil</p>
-                                <p class="text-xs text-muted">12 menit lalu</p>
-                            </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full min-w-[560px] text-left text-sm">
+                                <thead>
+                                    <tr class="border-y border-secondary/30 bg-cream/50 text-[11px] font-semibold uppercase tracking-wide text-muted">
+                                        <th class="px-5 py-3">Nama Divisi</th>
+                                        <th class="px-3 py-3">Koordinator</th>
+                                        <th class="px-3 py-3">Total Tugas</th>
+                                        <th class="px-5 py-3">Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-100">
+                                    <?php foreach ($adminDivisi as $row): ?>
+                                        <tr class="transition hover:bg-cream/40">
+                                            <td class="px-5 py-3 font-medium text-ink"><?= e($row['divisi']) ?></td>
+                                            <td class="px-3 py-3 text-muted"><?= e($row['koordinator']) ?></td>
+                                            <td class="px-3 py-3 text-muted"><?= e($row['totalTugas']) ?></td>
+                                            <td class="px-5 py-3"><?= chip($row['status'], $row['tone'] ?? 'secondary') ?></td>
+                                        </tr>
+                                    <?php endforeach; ?>
+                                </tbody>
+                            </table>
                         </div>
                     </div>
+
+                    <div class="rounded-2xl border border-secondary/50 bg-white p-5 shadow-card">
+                        <div class="mb-4 flex items-center justify-between gap-2">
+                            <h2 class="text-base font-semibold text-ink">Riwayat Aktivitas Terbaru</h2>
+                            <a href="riwayat.php" class="text-xs font-semibold text-primary hover:underline">Semua</a>
+                        </div>
+                        <ol class="space-y-4 border-l-2 border-secondary/50 pl-4">
+                            <?php foreach ($adminActivities as $item): ?>
+                                <li class="relative">
+                                    <span class="absolute -left-[21px] top-1 h-2.5 w-2.5 rounded-full bg-primary ring-2 ring-white"></span>
+                                    <div class="flex items-center justify-between gap-2">
+                                        <p class="text-xs font-semibold text-ink"><?= e($item['user']) ?></p>
+                                        <p class="text-[11px] text-muted"><?= e($item['time']) ?></p>
+                                    </div>
+                                    <p class="mt-1 text-xs leading-relaxed text-muted"><?= e($item['text']) ?></p>
+                                    <div class="mt-2"><?= chip($item['tag'], $item['tone'] ?? 'secondary') ?></div>
+                                </li>
+                            <?php endforeach; ?>
+                        </ol>
+                    </div>
                 </div>
-            </div>
-        </section>
+            </section>
+        <?php elseif ($role === 'ketua'): ?>
+            <!-- ============================================================
+                KETUA DIVISI — Dashboard Ketua Divisi
+                ============================================================ -->
+            <section class="px-6 pb-10">
+
+                <!-- Action header banner -->
+                <div class="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-white p-5 shadow-card">
+                    <div class="max-w-2xl">
+                        <h2 class="text-lg font-semibold text-ink"><?= e($ketuaSummary['title']) ?></h2>
+                        <p class="mt-1 text-sm leading-relaxed text-muted"><?= e($ketuaSummary['desc']) ?></p>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <button type="button" class="inline-flex h-10 items-center gap-2 rounded-[10px] bg-accent px-4 text-sm font-bold text-primary transition hover:bg-[#F5BE58]">
+                            <?= icon('plus', 'h-4 w-4') ?> Buat Jobdesk Baru
+                        </button>
+                        <button type="button" class="inline-flex h-10 items-center gap-2 rounded-[10px] bg-primary px-4 text-sm font-semibold text-white transition hover:bg-[#1A5170]">
+                            <?= icon('users', 'h-4 w-4') ?> Kelola Penugasan Anggota
+                        </button>
+                    </div>
+                </div>
+
+                <!-- KPI divisi -->
+                <div class="mb-6 grid grid-cols-1 gap-4 md:grid-cols-3">
+                    <?php foreach ($ketuaKpis as $kpi): ?>
+                        <div class="rounded-2xl bg-white p-5 shadow-card">
+                            <div class="flex items-start justify-between gap-3">
+                                <p class="text-sm font-medium text-muted"><?= e($kpi['label']) ?></p>
+                                <span class="inline-flex h-9 w-9 items-center justify-center rounded-[10px] bg-primary text-white">
+                                    <?= icon($kpi['icon'] ?? 'check', 'h-5 w-5') ?>
+                                </span>
+                            </div>
+                            <div class="mt-4 flex items-end justify-between gap-2">
+                                <p class="text-3xl font-bold text-ink"><?= e($kpi['value']) ?></p>
+                                <?= chip($kpi['note'], $kpi['tone'] ?? 'secondary') ?>
+                            </div>
+                        </div>
+                    <?php endforeach; ?>
+                </div>
+
+                <!-- Tabel jobdesk divisi -->
+                <div class="mb-6 overflow-hidden rounded-2xl bg-white shadow-card">
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-5 py-4">
+                        <div>
+                            <h2 class="text-base font-semibold text-ink">Daftar Jobdesk Divisi Saya</h2>
+                            <p class="mt-0.5 text-xs text-muted">Tugas aktif Divisi Logistik beserta pelaksana dan status pengerjaan</p>
+                        </div>
+                        <a href="jobdesk.php" class="text-xs font-semibold text-primary hover:underline">Lihat semua</a>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full min-w-[760px] text-left text-sm">
+                            <thead>
+                                <tr class="border-b border-slate-100 bg-cream/60 text-[11px] font-semibold uppercase tracking-wide text-muted">
+                                    <th class="px-5 py-3">Judul Jobdesk</th>
+                                    <th class="px-3 py-3">Prioritas</th>
+                                    <th class="px-3 py-3">Pelaksana</th>
+                                    <th class="px-3 py-3">Deadline</th>
+                                    <th class="px-3 py-3">Status</th>
+                                    <th class="px-5 py-3 text-right">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100">
+                                <?php foreach ($ketuaJobdesk as $row): ?>
+                                    <tr class="transition hover:bg-cream/50">
+                                        <td class="px-5 py-4 font-semibold text-ink"><?= e($row['title']) ?></td>
+                                        <td class="px-3 py-4"><?= priorityChip($row['priority']) ?></td>
+                                        <td class="px-3 py-4">
+                                            <div class="flex items-center gap-1.5">
+                                                <?php if (empty($row['team'])): ?>
+                                                    <?= chip('Belum ada pelaksana', 'muted') ?>
+                                                <?php else: ?>
+                                                    <?php foreach ($row['team'] as $initials): ?>
+                                                        <?= avatar($initials, 'h-7 w-7 text-[10px]') ?>
+                                                    <?php endforeach; ?>
+                                                <?php endif; ?>
+                                            </div>
+                                        </td>
+                                        <td class="whitespace-nowrap px-3 py-4 text-xs text-muted"><?= e($row['deadline']) ?></td>
+                                        <td class="px-3 py-4"><?= statusChip($row['status']) ?></td>
+                                        <td class="px-5 py-4 text-right">
+                                            <button type="button" class="rounded-[10px] border border-accent bg-accent/40 px-3 py-1.5 text-xs font-semibold text-primary transition hover:bg-accent">Edit / Tugaskan</button>
+                                        </td>
+                                    </tr>
+                                <?php endforeach; ?>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Dua kartu bawah -->
+                <div class="grid grid-cols-1 gap-5 lg:grid-cols-2">
+                    <div class="rounded-2xl bg-white p-5 shadow-card">
+                        <div class="mb-4 flex items-center justify-between gap-2">
+                            <h2 class="text-base font-semibold text-ink">Pengajuan Barang Divisi Terbaru</h2>
+                            <a href="permintaanBR.php" class="text-xs font-semibold text-primary hover:underline">Kelola pengajuan</a>
+                        </div>
+                        <div class="space-y-3">
+                            <?php foreach ($ketuaPengajuan as $item): ?>
+                                <div class="flex items-center justify-between gap-3 border-b border-slate-100 pb-3 last:border-0 last:pb-0">
+                                    <div class="min-w-0">
+                                        <p class="text-sm font-medium text-ink"><?= e($item['title']) ?></p>
+                                        <p class="mt-0.5 text-xs text-muted"><?= e($item['by']) ?></p>
+                                    </div>
+                                    <div class="shrink-0"><?= chip($item['status'], $item['tone'] ?? 'secondary') ?></div>
+                                </div>
+                            <?php endforeach; ?>
+                        </div>
+                    </div>
+
+                    <div class="rounded-2xl bg-white p-5 shadow-card">
+                        <div class="mb-4 flex items-center justify-between gap-2">
+                            <h2 class="text-base font-semibold text-ink">Pantauan Jobdesk Lintas Divisi (Read-Only)</h2>
+                            <?= chip('Read-Only', 'muted') ?>
+                        </div>
+                        <div class="space-y-3">
+                            <?php foreach ($ketuaPantauan as $item): ?>
+                                <div class="flex items-center justify-between gap-3 border-b border-slate-100 pb-3 last:border-0 last:pb-0">
+                                    <div class="min-w-0">
+                                        <p class="text-sm font-medium text-ink"><?= e($item['divisi']) ?></p>
+                                        <p class="mt-0.5 text-xs text-muted"><?= e($item['koordinator']) ?></p>
+                                    </div>
+                                    <div class="shrink-0"><?= chip($item['progress'], $item['tone'] ?? 'secondary') ?></div>
+                                </div>
+                            <?php endforeach; ?>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        <?php else: ?>
+            <!-- ============================================================
+                ANGGOTA — Dashboard Panitia (Anggota)
+                ============================================================ -->
+            <section class="px-6 pb-10">
+
+                <!-- Action header -->
+                <div class="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-white p-5 shadow-card">
+                    <div class="max-w-2xl">
+                        <h2 class="text-lg font-semibold text-ink"><?= e($anggotaSummary['title']) ?></h2>
+                        <p class="mt-1 text-sm leading-relaxed text-muted"><?= e($anggotaSummary['desc']) ?></p>
+                    </div>
+                    <button type="button" class="inline-flex h-10 items-center gap-2 rounded-[10px] bg-accent px-4 text-sm font-bold text-primary transition hover:bg-[#F5BE58]">
+                        <?= icon('plus', 'h-4 w-4') ?> Ajukan Permintaan Barang
+                    </button>
+                </div>
+
+                <!-- KPI anggota -->
+                <div class="mb-6 grid grid-cols-1 gap-4 md:grid-cols-3">
+                    <?php foreach ($anggotaKpis as $kpi): ?>
+                        <div class="rounded-2xl bg-white p-5 shadow-card <?= !empty($kpi['highlight']) ? 'border-2 border-accent' : 'border-2 border-secondary' ?>">
+                            <div class="flex items-start justify-between gap-3">
+                                <p class="text-sm font-medium text-muted"><?= e($kpi['label']) ?></p>
+                                <span class="inline-flex h-9 w-9 items-center justify-center rounded-[10px] bg-primary text-white">
+                                    <?= icon($kpi['icon'] ?? 'check', 'h-5 w-5') ?>
+                                </span>
+                            </div>
+                            <div class="mt-4 flex items-end justify-between gap-2">
+                                <p class="text-3xl font-bold text-ink"><?= e($kpi['value']) ?></p>
+                                <?= chip($kpi['note'], $kpi['tone'] ?? 'secondary') ?>
+                            </div>
+                        </div>
+                    <?php endforeach; ?>
+                </div>
+
+                <!-- Penugasan jobdesk saya -->
+                <div class="mb-6">
+                    <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+                        <h2 class="text-lg font-semibold text-ink">Penugasan Jobdesk Saya</h2>
+                        <p class="text-xs text-muted">Ubah status progres secara langsung</p>
+                    </div>
+                    <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                        <?php foreach ($anggotaTasks as $task): ?>
+                            <article class="rounded-2xl bg-white p-5 shadow-card">
+                                <div class="mb-3 flex flex-wrap items-center gap-2">
+                                    <?= chip($task['divisi'], 'secondary') ?>
+                                    <?= chip($task['peran'], 'primary') ?>
+                                    <?= chip('Prioritas ' . $task['priority'], $task['priority'] === 'Tinggi' ? 'danger' : ($task['priority'] === 'Sedang' ? 'accent' : 'secondary')) ?>
+                                </div>
+                                <h3 class="text-base font-semibold text-ink"><?= e($task['title']) ?></h3>
+                                <p class="mt-1.5 text-sm leading-relaxed text-muted"><?= e($task['desc']) ?></p>
+                                <div class="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4">
+                                    <span class="flex items-center gap-1.5 text-xs text-muted"><?= icon('clock', 'h-3.5 w-3.5') ?> Deadline: <?= e($task['deadline']) ?></span>
+                                    <?= select([$task['status'], 'Belum dimulai', 'Sedang dikerjakan', 'Tertunda', 'Selesai'], 'h-9 rounded-[10px] border border-secondary bg-white px-2.5 text-xs font-medium text-ink') ?>
+                                </div>
+                            </article>
+                        <?php endforeach; ?>
+                    </div>
+                </div>
+
+                <!-- Seluruh jobdesk (mode lihat) -->
+                <div class="overflow-hidden rounded-2xl bg-white p-5 shadow-card">
+                    <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+                        <h2 class="text-lg font-semibold text-ink">Seluruh Jobdesk Kepanitiaan (Mode Lihat)</h2>
+                        <div class="flex flex-wrap gap-2" role="tablist" aria-label="Filter divisi">
+                            <?php foreach (['Semua', 'Acara', 'Logistik', 'Humas'] as $i => $filter): ?>
+                                <button type="button" role="tab" aria-selected="<?= $i === 0 ? 'true' : 'false' ?>" class="js-tab h-8 rounded-full border px-3 text-xs font-semibold transition <?= $i === 0 ? 'border-primary bg-primary text-white' : 'border-secondary bg-white text-muted hover:bg-secondary/20' ?>"><?= e($filter) ?></button>
+                            <?php endforeach; ?>
+                        </div>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full min-w-[720px] text-left text-sm">
+                            <thead>
+                                <tr class="border-b border-slate-100 bg-cream/60 text-[11px] font-semibold uppercase tracking-wide text-muted">
+                                    <th class="px-3 py-3">Judul Jobdesk</th>
+                                    <th class="px-3 py-3">Divisi</th>
+                                    <th class="px-3 py-3">Tim Pelaksana</th>
+                                    <th class="px-3 py-3">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100">
+                                <?php foreach ($anggotaAllRows as $row): ?>
+                                    <tr class="transition hover:bg-cream/50">
+                                        <td class="px-3 py-4 font-medium text-ink"><?= e($row['title']) ?></td>
+                                        <td class="px-3 py-4"><?= chip($row['divisi'], 'secondary') ?></td>
+                                        <td class="px-3 py-4">
+                                            <div class="flex items-center gap-1.5">
+                                                <?php foreach ($row['team'] as $initials): ?>
+                                                    <?= avatar($initials, 'h-7 w-7 text-[10px]') ?>
+                                                <?php endforeach; ?>
+                                            </div>
+                                        </td>
+                                        <td class="px-3 py-4"><?= statusChip($row['status']) ?></td>
+                                    </tr>
+                                <?php endforeach; ?>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+        <?php endif; ?>
     </section>
 </main>
 
 <script>
-    // Mobile sidebar toggle (FigCraft interaction: smooth 200ms slide)
+    // Mobile sidebar toggle (smooth 200ms slide — FigCraft interaction)
     function toggleSidebar() {
         const sidebar = document.getElementById('sidebar');
         const backdrop = document.getElementById('sidebarBackdrop');
@@ -180,4 +426,19 @@ require_once __DIR__ . '/../includes/header.php';
             }
         });
     });
+
+    // Filter tab (mode lihat anggota)
+    document.querySelectorAll('.js-tab').forEach(function (tab) {
+        tab.addEventListener('click', function () {
+            tab.parentElement.querySelectorAll('.js-tab').forEach(function (other) {
+                other.className = other.className
+                    .replace('border-primary bg-primary text-white', 'border-secondary bg-white text-muted hover:bg-secondary/20');
+                other.setAttribute('aria-selected', 'false');
+            });
+            tab.className = tab.className
+                .replace('border-secondary bg-white text-muted hover:bg-secondary/20', 'border-primary bg-primary text-white');
+            tab.setAttribute('aria-selected', 'true');
+        });
+    });
 </script>
+</body>

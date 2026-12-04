@@ -1,110 +1,398 @@
-SET NAMES utf8mb4;
-DROP DATABASE IF EXISTS kegiatan;
-CREATE DATABASE kegiatan CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-USE kegiatan;
+-- phpMyAdmin SQL Dump
+-- version 5.2.0
+-- https://www.phpmyadmin.net/
+--
+-- Host: localhost:3306
+-- Generation Time: Dec 03, 2026 at 02:46 PM
+-- Server version: 8.0.30
+-- PHP Version: 8.1.10
 
-CREATE TABLE user (
-    id_user INT AUTO_INCREMENT PRIMARY KEY,
-    nama VARCHAR(100) NOT NULL,
-    email VARCHAR(100) NOT NULL UNIQUE,
-    password VARCHAR(25) NOT NULL,
-    role_global ENUM('admin', 'ketua', 'anggota') NOT NULL DEFAULT 'anggota',
-    status_akun ENUM('aktif', 'nonaktif') NOT NULL DEFAULT 'aktif'
-) ENGINE=InnoDB;
+SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
+START TRANSACTION;
+SET time_zone = "+00:00";
 
-CREATE TABLE divisi (
-    id_divisi INT AUTO_INCREMENT PRIMARY KEY,
-    nama_divisi VARCHAR(100) NOT NULL,
-    deskripsi TEXT
-) ENGINE=InnoDB;
 
-CREATE TABLE anggota_divisi (
-    id_anggota_divisi INT AUTO_INCREMENT PRIMARY KEY,
-    id_user INT NOT NULL,
-    id_divisi INT NOT NULL,
-    jabatan ENUM('koordinator', 'anggota') NOT NULL DEFAULT 'anggota',
-    tanggal_bergabung DATE NOT NULL,
-    CONSTRAINT fk_anggota_divisi_user FOREIGN KEY (id_user) REFERENCES user(id_user),
-    CONSTRAINT fk_anggota_divisi_divisi FOREIGN KEY (id_divisi) REFERENCES divisi(id_divisi)
-) ENGINE=InnoDB;
+/*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
+/*!40101 SET @OLD_CHARACTER_SET_RESULTS=@@CHARACTER_SET_RESULTS */;
+/*!40101 SET @OLD_COLLATION_CONNECTION=@@COLLATION_CONNECTION */;
+/*!40101 SET NAMES utf8mb4 */;
 
-CREATE TABLE status_jobdesk (
-    id_status INT AUTO_INCREMENT PRIMARY KEY,
-    nama_status VARCHAR(50) NOT NULL
-) ENGINE=InnoDB;
+--
+-- Database: `kegiatan`
+--
 
-CREATE TABLE jobdesk (
-    id_jobdesk INT AUTO_INCREMENT PRIMARY KEY,
-    id_divisi INT NOT NULL,
-    id_pembuat INT NOT NULL,
-    id_status INT NOT NULL,
-    judul_jobdesk VARCHAR(100) NOT NULL,
-    deskripsi TEXT,
-    prioritas ENUM('rendah', 'sedang', 'tinggi') NOT NULL DEFAULT 'sedang',
-    deadline DATETIME NOT NULL,
-    tanggal_dibuat DATETIME NOT NULL,
-    CONSTRAINT fk_jobdesk_divisi FOREIGN KEY (id_divisi) REFERENCES divisi(id_divisi),
-    CONSTRAINT fk_jobdesk_pembuat FOREIGN KEY (id_pembuat) REFERENCES user(id_user),
-    CONSTRAINT fk_jobdesk_status FOREIGN KEY (id_status) REFERENCES status_jobdesk(id_status)
-) ENGINE=InnoDB;
+-- --------------------------------------------------------
 
-CREATE TABLE penugasan (
-    id_penugasan INT AUTO_INCREMENT PRIMARY KEY,
-    id_jobdesk INT NOT NULL,
-    id_user INT NOT NULL,
-    peran_penugasan ENUM('koordinator', 'pelaksana') NOT NULL DEFAULT 'pelaksana',
-    tanggal_penugasan DATETIME NOT NULL,
-    CONSTRAINT fk_penugasan_jobdesk FOREIGN KEY (id_jobdesk) REFERENCES jobdesk(id_jobdesk),
-    CONSTRAINT fk_penugasan_user FOREIGN KEY (id_user) REFERENCES user(id_user)
-) ENGINE=InnoDB;
+--
+-- Table structure for table `anggota_divisi`
+--
 
-CREATE TABLE inventaris (
-    id_inventaris INT AUTO_INCREMENT PRIMARY KEY,
-    nama_barang VARCHAR(100) NOT NULL,
-    stok INT NOT NULL DEFAULT 0,
-    satuan VARCHAR(30) NOT NULL,
-    kondisi ENUM('baik', 'rusak') NOT NULL DEFAULT 'baik'
-) ENGINE=InnoDB;
+CREATE TABLE `anggota_divisi` (
+  `id_anggota_divisi` int NOT NULL,
+  `id_user` int NOT NULL,
+  `id_divisi` int NOT NULL,
+  `jabatan` enum('koordinator','anggota') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'anggota',
+  `tanggal_bergabung` date NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE status_permintaan (
-    id_status_permintaan INT AUTO_INCREMENT PRIMARY KEY,
-    nama_status VARCHAR(50)
-) ENGINE=InnoDB;
+-- --------------------------------------------------------
 
-CREATE TABLE permintaan_barang (
-    id_permintaan INT AUTO_INCREMENT PRIMARY KEY,
-    id_divisi INT NOT NULL,
-    id_pembuat INT NOT NULL,
-    id_status_permintaan INT NOT NULL,
-    tanggal_permintaan DATETIME NOT NULL,
-    catatan TEXT,
-    CONSTRAINT fk_permintaan_barang_divisi FOREIGN KEY (id_divisi) REFERENCES divisi(id_divisi),
-    CONSTRAINT fk_permintaan_barang_pembuat FOREIGN KEY (id_pembuat) REFERENCES user(id_user),
-    CONSTRAINT fk_permintaan_barang_status FOREIGN KEY (id_status_permintaan) REFERENCES status_permintaan(id_status_permintaan)
-) ENGINE=InnoDB;
+--
+-- Table structure for table `detail_permintaan`
+--
 
-CREATE TABLE detail_permintaan (
-    id_detail INT AUTO_INCREMENT PRIMARY KEY,
-    id_permintaan INT NOT NULL,
-    id_inventaris INT,
-    nama_barang VARCHAR(100) NOT NULL,
-    jumlah INT NOT NULL,
-    satuan VARCHAR(30) NOT NULL,
-    catatan TEXT,
-    CONSTRAINT fk_detail_permintaan_permintaan FOREIGN KEY (id_permintaan) REFERENCES permintaan_barang(id_permintaan),
-    CONSTRAINT fk_detail_permintaan_inventaris FOREIGN KEY (id_inventaris) REFERENCES inventaris(id_inventaris)
-) ENGINE=InnoDB;
+CREATE TABLE `detail_permintaan` (
+  `id_detail` int NOT NULL,
+  `id_permintaan` int NOT NULL,
+  `id_inventaris` int DEFAULT NULL,
+  `nama_barang` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `jumlah` int NOT NULL,
+  `satuan` varchar(30) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `catatan` text COLLATE utf8mb4_unicode_ci
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE riwayat_aktivitas (
-    id_riwayat INT AUTO_INCREMENT PRIMARY KEY,
-    id_user INT NOT NULL,
-    id_jobdesk INT,
-    id_permintaan INT,
-    aktivitas VARCHAR(100) NOT NULL,
-    nilai_lama TEXT,
-    nilai_baru TEXT,
-    waktu_aktivitas DATETIME NOT NULL,
-    CONSTRAINT fk_riwayat_aktivitas_user FOREIGN KEY (id_user) REFERENCES user(id_user),
-    CONSTRAINT fk_riwayat_aktivitas_jobdesk FOREIGN KEY (id_jobdesk) REFERENCES jobdesk(id_jobdesk),
-    CONSTRAINT fk_riwayat_aktivitas_permintaan FOREIGN KEY (id_permintaan) REFERENCES permintaan_barang(id_permintaan)
-) ENGINE=InnoDB;
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `divisi`
+--
+
+CREATE TABLE `divisi` (
+  `id_divisi` int NOT NULL,
+  `nama_divisi` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `deskripsi` text COLLATE utf8mb4_unicode_ci
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `inventaris`
+--
+
+CREATE TABLE `inventaris` (
+  `id_inventaris` int NOT NULL,
+  `nama_barang` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `stok` int NOT NULL DEFAULT '0',
+  `satuan` varchar(30) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `kondisi` enum('baik','rusak') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'baik'
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `jobdesk`
+--
+
+CREATE TABLE `jobdesk` (
+  `id_jobdesk` int NOT NULL,
+  `id_divisi` int NOT NULL,
+  `id_pembuat` int NOT NULL,
+  `id_status` int NOT NULL,
+  `judul_jobdesk` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `deskripsi` text COLLATE utf8mb4_unicode_ci,
+  `prioritas` enum('rendah','sedang','tinggi') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'sedang',
+  `deadline` datetime NOT NULL,
+  `tanggal_dibuat` datetime NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `penugasan`
+--
+
+CREATE TABLE `penugasan` (
+  `id_penugasan` int NOT NULL,
+  `id_jobdesk` int NOT NULL,
+  `id_user` int NOT NULL,
+  `peran_penugasan` enum('koordinator','pelaksana') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'pelaksana',
+  `tanggal_penugasan` datetime NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `permintaan_barang`
+--
+
+CREATE TABLE `permintaan_barang` (
+  `id_permintaan` int NOT NULL,
+  `id_divisi` int NOT NULL,
+  `id_pembuat` int NOT NULL,
+  `id_status_permintaan` int NOT NULL,
+  `tanggal_permintaan` datetime NOT NULL,
+  `catatan` text COLLATE utf8mb4_unicode_ci
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `riwayat_aktivitas`
+--
+
+CREATE TABLE `riwayat_aktivitas` (
+  `id_riwayat` int NOT NULL,
+  `id_user` int NOT NULL,
+  `id_jobdesk` int DEFAULT NULL,
+  `id_permintaan` int DEFAULT NULL,
+  `aktivitas` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `nilai_lama` text COLLATE utf8mb4_unicode_ci,
+  `nilai_baru` text COLLATE utf8mb4_unicode_ci,
+  `waktu_aktivitas` datetime NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `status_jobdesk`
+--
+
+CREATE TABLE `status_jobdesk` (
+  `id_status` int NOT NULL,
+  `nama_status` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `status_permintaan`
+--
+
+CREATE TABLE `status_permintaan` (
+  `id_status_permintaan` int NOT NULL,
+  `nama_status` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `user`
+--
+
+CREATE TABLE `user` (
+  `id_user` int NOT NULL,
+  `nama` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `email` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `password` varchar(25) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `role_global` enum('admin','ketua','anggota') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'anggota',
+  `status_akun` enum('aktif','nonaktif') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'aktif'
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `user`
+--
+
+INSERT INTO `user` (`id_user`, `nama`, `email`, `password`, `role_global`, `status_akun`) VALUES
+(1, 'admin', 'admin@gmail.com', 'admin123', 'admin', 'aktif'),
+(3, 'anggota', 'anggota@gmail.com', 'anggota123', 'anggota', 'aktif'),
+(4, 'ketua', 'ketua@gmail.com', 'ketua123', 'ketua', 'aktif');
+
+--
+-- Indexes for dumped tables
+--
+
+--
+-- Indexes for table `anggota_divisi`
+--
+ALTER TABLE `anggota_divisi`
+  ADD PRIMARY KEY (`id_anggota_divisi`),
+  ADD KEY `fk_anggota_divisi_user` (`id_user`),
+  ADD KEY `fk_anggota_divisi_divisi` (`id_divisi`);
+
+--
+-- Indexes for table `detail_permintaan`
+--
+ALTER TABLE `detail_permintaan`
+  ADD PRIMARY KEY (`id_detail`),
+  ADD KEY `fk_detail_permintaan_permintaan` (`id_permintaan`),
+  ADD KEY `fk_detail_permintaan_inventaris` (`id_inventaris`);
+
+--
+-- Indexes for table `divisi`
+--
+ALTER TABLE `divisi`
+  ADD PRIMARY KEY (`id_divisi`);
+
+--
+-- Indexes for table `inventaris`
+--
+ALTER TABLE `inventaris`
+  ADD PRIMARY KEY (`id_inventaris`);
+
+--
+-- Indexes for table `jobdesk`
+--
+ALTER TABLE `jobdesk`
+  ADD PRIMARY KEY (`id_jobdesk`),
+  ADD KEY `fk_jobdesk_divisi` (`id_divisi`),
+  ADD KEY `fk_jobdesk_pembuat` (`id_pembuat`),
+  ADD KEY `fk_jobdesk_status` (`id_status`);
+
+--
+-- Indexes for table `penugasan`
+--
+ALTER TABLE `penugasan`
+  ADD PRIMARY KEY (`id_penugasan`),
+  ADD KEY `fk_penugasan_jobdesk` (`id_jobdesk`),
+  ADD KEY `fk_penugasan_user` (`id_user`);
+
+--
+-- Indexes for table `permintaan_barang`
+--
+ALTER TABLE `permintaan_barang`
+  ADD PRIMARY KEY (`id_permintaan`),
+  ADD KEY `fk_permintaan_barang_divisi` (`id_divisi`),
+  ADD KEY `fk_permintaan_barang_pembuat` (`id_pembuat`),
+  ADD KEY `fk_permintaan_barang_status` (`id_status_permintaan`);
+
+--
+-- Indexes for table `riwayat_aktivitas`
+--
+ALTER TABLE `riwayat_aktivitas`
+  ADD PRIMARY KEY (`id_riwayat`),
+  ADD KEY `fk_riwayat_aktivitas_user` (`id_user`),
+  ADD KEY `fk_riwayat_aktivitas_jobdesk` (`id_jobdesk`),
+  ADD KEY `fk_riwayat_aktivitas_permintaan` (`id_permintaan`);
+
+--
+-- Indexes for table `status_jobdesk`
+--
+ALTER TABLE `status_jobdesk`
+  ADD PRIMARY KEY (`id_status`);
+
+--
+-- Indexes for table `status_permintaan`
+--
+ALTER TABLE `status_permintaan`
+  ADD PRIMARY KEY (`id_status_permintaan`);
+
+--
+-- Indexes for table `user`
+--
+ALTER TABLE `user`
+  ADD PRIMARY KEY (`id_user`),
+  ADD UNIQUE KEY `email` (`email`);
+
+--
+-- AUTO_INCREMENT for dumped tables
+--
+
+--
+-- AUTO_INCREMENT for table `anggota_divisi`
+--
+ALTER TABLE `anggota_divisi`
+  MODIFY `id_anggota_divisi` int NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT for table `detail_permintaan`
+--
+ALTER TABLE `detail_permintaan`
+  MODIFY `id_detail` int NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT for table `divisi`
+--
+ALTER TABLE `divisi`
+  MODIFY `id_divisi` int NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT for table `inventaris`
+--
+ALTER TABLE `inventaris`
+  MODIFY `id_inventaris` int NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT for table `jobdesk`
+--
+ALTER TABLE `jobdesk`
+  MODIFY `id_jobdesk` int NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT for table `penugasan`
+--
+ALTER TABLE `penugasan`
+  MODIFY `id_penugasan` int NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT for table `permintaan_barang`
+--
+ALTER TABLE `permintaan_barang`
+  MODIFY `id_permintaan` int NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT for table `riwayat_aktivitas`
+--
+ALTER TABLE `riwayat_aktivitas`
+  MODIFY `id_riwayat` int NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT for table `status_jobdesk`
+--
+ALTER TABLE `status_jobdesk`
+  MODIFY `id_status` int NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT for table `status_permintaan`
+--
+ALTER TABLE `status_permintaan`
+  MODIFY `id_status_permintaan` int NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT for table `user`
+--
+ALTER TABLE `user`
+  MODIFY `id_user` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
+
+--
+-- Constraints for dumped tables
+--
+
+--
+-- Constraints for table `anggota_divisi`
+--
+ALTER TABLE `anggota_divisi`
+  ADD CONSTRAINT `fk_anggota_divisi_divisi` FOREIGN KEY (`id_divisi`) REFERENCES `divisi` (`id_divisi`),
+  ADD CONSTRAINT `fk_anggota_divisi_user` FOREIGN KEY (`id_user`) REFERENCES `user` (`id_user`);
+
+--
+-- Constraints for table `detail_permintaan`
+--
+ALTER TABLE `detail_permintaan`
+  ADD CONSTRAINT `fk_detail_permintaan_inventaris` FOREIGN KEY (`id_inventaris`) REFERENCES `inventaris` (`id_inventaris`),
+  ADD CONSTRAINT `fk_detail_permintaan_permintaan` FOREIGN KEY (`id_permintaan`) REFERENCES `permintaan_barang` (`id_permintaan`);
+
+--
+-- Constraints for table `jobdesk`
+--
+ALTER TABLE `jobdesk`
+  ADD CONSTRAINT `fk_jobdesk_divisi` FOREIGN KEY (`id_divisi`) REFERENCES `divisi` (`id_divisi`),
+  ADD CONSTRAINT `fk_jobdesk_pembuat` FOREIGN KEY (`id_pembuat`) REFERENCES `user` (`id_user`),
+  ADD CONSTRAINT `fk_jobdesk_status` FOREIGN KEY (`id_status`) REFERENCES `status_jobdesk` (`id_status`);
+
+--
+-- Constraints for table `penugasan`
+--
+ALTER TABLE `penugasan`
+  ADD CONSTRAINT `fk_penugasan_jobdesk` FOREIGN KEY (`id_jobdesk`) REFERENCES `jobdesk` (`id_jobdesk`),
+  ADD CONSTRAINT `fk_penugasan_user` FOREIGN KEY (`id_user`) REFERENCES `user` (`id_user`);
+
+--
+-- Constraints for table `permintaan_barang`
+--
+ALTER TABLE `permintaan_barang`
+  ADD CONSTRAINT `fk_permintaan_barang_divisi` FOREIGN KEY (`id_divisi`) REFERENCES `divisi` (`id_divisi`),
+  ADD CONSTRAINT `fk_permintaan_barang_pembuat` FOREIGN KEY (`id_pembuat`) REFERENCES `user` (`id_user`),
+  ADD CONSTRAINT `fk_permintaan_barang_status` FOREIGN KEY (`id_status_permintaan`) REFERENCES `status_permintaan` (`id_status_permintaan`);
+
+--
+-- Constraints for table `riwayat_aktivitas`
+--
+ALTER TABLE `riwayat_aktivitas`
+  ADD CONSTRAINT `fk_riwayat_aktivitas_jobdesk` FOREIGN KEY (`id_jobdesk`) REFERENCES `jobdesk` (`id_jobdesk`),
+  ADD CONSTRAINT `fk_riwayat_aktivitas_permintaan` FOREIGN KEY (`id_permintaan`) REFERENCES `permintaan_barang` (`id_permintaan`),
+  ADD CONSTRAINT `fk_riwayat_aktivitas_user` FOREIGN KEY (`id_user`) REFERENCES `user` (`id_user`);
+COMMIT;
+
+/*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
+/*!40101 SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS */;
+/*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
