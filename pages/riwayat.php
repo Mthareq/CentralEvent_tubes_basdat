@@ -12,21 +12,19 @@
 $pageTitle = 'Riwayat Aktivitas';
 $role      = 'admin'; // sesuai desain yang dipakai; header menentukan tampilannya
 
+include __DIR__ . '/../function/func_riwayat.php';
+
 /* ---------------------------------------------------------------------------
- * Data (kosong — akan disediakan oleh function/func_riwayat.php)
+ * Data dari database
  * ------------------------------------------------------------------------- */
-$ringkasan = [
-    'semua'     => 0,
-    'jobdesk'   => 0,
-    'permintaan'=> 0,
-];
+$ringkasan = showRingkasan();
 
 // Setiap entri: ['waktu', 'inisial', 'nama', 'divisi', 'aktivitas',
 //                'referensi', 'referensiTone', 'dari', 'ke']
-$dataAktivitas = [];
+$dataAktivitas = showData();
 
 // ['dari', 'sampai', 'total', 'halamanAktif', 'totalHalaman']
-$paginasi = [];
+$paginasi = showPaginasi();
 
 require_once __DIR__ . '/../includes/header.php';
 ?>
@@ -38,32 +36,6 @@ require_once __DIR__ . '/../includes/header.php';
     <section class="overflow-y-auto pt-6">
 
         <section class="px-6 pb-10">
-
-            <!-- Tab, pencarian, dan filter -->
-            <div class="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-white p-4 shadow-card">
-                <div class="flex flex-wrap gap-2" role="tablist" aria-label="Filter jenis aktivitas">
-                    <?php foreach ([
-                        ['Semua Aktivitas', $ringkasan['semua'], true],
-                        ['Perubahan Jobdesk', $ringkasan['jobdesk'], false],
-                        ['Permintaan Barang', $ringkasan['permintaan'], false],
-                    ] as $tab): ?>
-                        <button type="button" role="tab" aria-selected="<?= $tab[2] ? 'true' : 'false' ?>"
-                                class="js-tab border-b-2 pb-2 text-xs font-semibold transition <?= $tab[2] ? 'border-primary text-primary' : 'border-transparent text-muted hover:text-primary' ?>">
-                            <?= e($tab[0]) ?> (<?= e($tab[1]) ?>)
-                        </button>
-                    <?php endforeach; ?>
-                </div>
-                <div class="flex flex-wrap items-center gap-2">
-                    <?= select(['Semua Divisi', 'Acara', 'Logistik', 'Humas', 'PDD'], 'h-9 rounded-[10px] border border-secondary bg-white px-3 text-xs font-medium text-ink') ?>
-                    <?= select(['7 Hari Terakhir', '30 Hari Terakhir', 'Semua Waktu'], 'h-9 rounded-[10px] border border-secondary bg-white px-3 text-xs font-medium text-ink') ?>
-                    <label class="relative block">
-                        <span class="sr-only">Cari aktivitas atau nama panitia</span>
-                        <input type="search" placeholder="Cari aktivitas atau nama panitia..."
-                                class="h-9 w-56 rounded-[10px] border border-secondary bg-white pl-9 pr-3 text-xs text-ink placeholder:text-muted focus:border-primary focus:outline-none focus:ring-[3px] focus:ring-secondary/35">
-                        <span class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted"><?= icon('search', 'h-3.5 w-3.5') ?></span>
-                    </label>
-                </div>
-            </div>
 
             <!-- Daftar aktivitas -->
             <div class="overflow-hidden rounded-2xl border border-secondary/40 bg-white shadow-card">

@@ -41,15 +41,15 @@ function icon(string $name, string $class = 'h-5 w-5'): string
 function chip(string $label, string $tone = 'secondary'): string
 {
     $tones = [
-        'secondary' => 'border-secondary/60 bg-secondary/25 text-[#1F6577]',
-        'accent'    => 'border-accent/70 bg-accent/25 text-[#8A5A00]',
-        'danger'    => 'border-red-200 bg-red-50 text-red-600',
-        'success'   => 'border-emerald-200 bg-emerald-50 text-emerald-700',
-        'muted'     => 'border-slate-200 bg-slate-100 text-muted',
-        'primary'   => 'border-primary/20 bg-primary/10 text-primary',
+        'secondary' => ' text-[#1F6577]',
+        'accent'    => 'text-[#8A5A00]',
+        'danger'    => ' text-red-600',
+        'success'   => 'text-emerald-700',
+        'muted'     => 'text-muted',
+        'primary'   => 'text-primary',
     ];
 
-    return '<span class="inline-flex items-center whitespace-nowrap rounded-full border px-2.5 py-1 '
+    return '<span class="inline-flex items-center whitespace-nowrap px-2.5 py-1 '
         . 'text-[11px] font-semibold leading-none ' . ($tones[$tone] ?? $tones['secondary']) . '">'
         . e($label) . '</span>';
 }
@@ -104,7 +104,6 @@ $headerProfiles = [
 
 $pageTitle      = $pageTitle ?? 'centralEvent';
 $pageHeading    = $pageHeading ?? ($headerHeadings[$role] ?? 'Dashboard');
-$headerSearch   = $headerSearch ?? ($role === 'admin' ? 'Cari divisi, jobdesk, atau panitia...' : null);
 $headerDivision = $headerDivision ?? ($role === 'ketua' ? 'Divisi Logistik' : null);
 $headerBadge    = $headerBadge ?? ($role === 'anggota' ? 'Divisi Acara • Anggota' : null);
 $headerProfile  = $headerProfile ?? ($headerProfiles[$role] ?? $headerProfiles['admin']);
@@ -163,17 +162,6 @@ $headerRole     = $headerRole ?? $role;
     <div class="flex flex-wrap items-center gap-3">
         <?php if ($headerDivision !== null): ?>
             <?= select([$headerDivision, 'Semua Divisi'], 'h-10 rounded-[10px] border border-secondary bg-white px-3 text-sm font-medium text-primary') ?>
-        <?php endif; ?>
-
-        <?php if ($headerSearch !== null): ?>
-            <label class="relative block">
-                <span class="sr-only">Cari</span>
-                <input type="search" placeholder="<?= e($headerSearch) ?>"
-                        class="h-10 w-56 rounded-[10px] border border-secondary bg-white pl-9 pr-3 text-sm text-ink placeholder:text-muted focus:border-primary focus:outline-none focus:ring-[3px] focus:ring-secondary/35 md:w-64">
-                <span class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted">
-                    <?= icon('search', 'h-4 w-4') ?>
-                </span>
-            </label>
         <?php endif; ?>
 
         <?php if ($headerSettings): ?>

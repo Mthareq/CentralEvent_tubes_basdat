@@ -1,15 +1,5 @@
 <?php
-/**
- * Dashboard — tiga tampilan berdasarkan role (FRONTEND SAJA).
- *
- * Layer FigCraft:
- *  admin   -> (dashboard admin yang sudah ada)
- *  ketua   -> Dashboard Ketua Divisi
- *  anggota -> Dashboard Panitia (Anggota)
- *
- * Semua variabel di bawah nanti diisi oleh function/func_dashboard.php.
- * $role juga akan ditentukan backend sebelum halaman ini dirender.
- */
+
 
 $pageTitle = 'Dashboard';
 
@@ -69,6 +59,23 @@ if (empty($anggotaKpis)) {
 }
 
 require_once __DIR__ . '/../includes/header.php';
+include __DIR__ . '/../function/func_dashboard.php';
+
+$role = getRole();
+
+$adminKpis = showAdminKpis();
+$adminDivisi = showAdminDivisi();
+$adminActivities = showAdminActivities();
+
+$ketuaSummary = showKetuaSummary();
+$ketuaKpis = showKetuaKpis();
+$ketuaJobdesk = showKetuaJobdesk();
+$ketuaPengajuan = showKetuaPengajuan();
+$ketuaPantauan = showKetuaPantauan();
+
+$anggotaKpis = showAnggotaKpis();
+$anggotaTasks = showAnggotaTasks();
+$anggotaAllRows = showAnggotaAllRows();
 ?>
 <!-- ==================== MAIN ==================== -->
 <main class="relative min-h-screen bg-cream font-sans text-ink antialiased lg:pl-[280px]">
@@ -294,10 +301,9 @@ require_once __DIR__ . '/../includes/header.php';
                 </div>
             </section>
 
-        <?php else: ?>
-            <!-- ============================================================
-                ANGGOTA — Dashboard Panitia (Anggota)
-                ============================================================ -->
+        <?php elseif ($role === 'anggota'): ?>
+            <!-- 
+                ANGGOTA — Dashboard Panitia (Anggota)-->
             <section class="px-6 pb-10">
 
                 <!-- Action header -->
@@ -333,7 +339,6 @@ require_once __DIR__ . '/../includes/header.php';
                 <div class="mb-6">
                     <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
                         <h2 class="text-lg font-semibold text-ink">Penugasan Jobdesk Saya</h2>
-                        <p class="text-xs text-muted">Ubah status progres secara langsung</p>
                     </div>
                     <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
                         <?php foreach ($anggotaTasks as $task): ?>

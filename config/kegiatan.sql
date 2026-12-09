@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: localhost:3306
--- Generation Time: Dec 03, 2026 at 02:46 PM
+-- Generation Time: Dec 04, 2026 at 09:27 AM
 -- Server version: 8.0.30
 -- PHP Version: 8.1.10
 
@@ -63,6 +63,17 @@ CREATE TABLE `divisi` (
   `deskripsi` text COLLATE utf8mb4_unicode_ci
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+--
+-- Dumping data for table `divisi`
+--
+
+INSERT INTO `divisi` (`id_divisi`, `nama_divisi`, `deskripsi`) VALUES
+(1, 'Logistik', 'Mengelola kebutuhan barang dan inventaris kegiatan.'),
+(2, 'Acara', 'Merancang dan menjalankan rangkaian acara.'),
+(3, 'Humas', 'Menangani komunikasi dan dokumentasi kegiatan.'),
+(4, 'PDD', 'Bertugas pada publikasi dan dokumentasi kegiatan.'),
+(5, 'Konsumsi', 'Mengelola kebutuhan konsumsi panitia dan peserta.');
+
 -- --------------------------------------------------------
 
 --
@@ -120,8 +131,7 @@ CREATE TABLE `permintaan_barang` (
   `id_divisi` int NOT NULL,
   `id_pembuat` int NOT NULL,
   `id_status_permintaan` int NOT NULL,
-  `tanggal_permintaan` datetime NOT NULL,
-  `catatan` text COLLATE utf8mb4_unicode_ci
+  `tanggal_permintaan` datetime NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
@@ -152,6 +162,16 @@ CREATE TABLE `status_jobdesk` (
   `nama_status` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+--
+-- Dumping data for table `status_jobdesk`
+--
+
+INSERT INTO `status_jobdesk` (`id_status`, `nama_status`) VALUES
+(1, 'Belum dimulai'),
+(2, 'Sedang dikerjakan'),
+(3, 'Tertunda'),
+(4, 'Selesai');
+
 -- --------------------------------------------------------
 
 --
@@ -163,6 +183,16 @@ CREATE TABLE `status_permintaan` (
   `nama_status` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+--
+-- Dumping data for table `status_permintaan`
+--
+
+INSERT INTO `status_permintaan` (`id_status_permintaan`, `nama_status`) VALUES
+(1, 'Menunggu'),
+(2, 'Diproses'),
+(3, 'Terpenuhi'),
+(4, 'Ditolak');
+
 -- --------------------------------------------------------
 
 --
@@ -173,7 +203,7 @@ CREATE TABLE `user` (
   `id_user` int NOT NULL,
   `nama` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL,
   `email` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `password` varchar(25) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `password` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
   `role_global` enum('admin','ketua','anggota') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'anggota',
   `status_akun` enum('aktif','nonaktif') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'aktif'
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

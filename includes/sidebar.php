@@ -1,5 +1,9 @@
 <?php
 
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+
 if (!isset($activeMenu)) {
     $currentFile = basename(parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH) ?: ($_SERVER['PHP_SELF'] ?? ''));
 
@@ -22,7 +26,8 @@ if (!isset($activeMenu)) {
         }
     }
 }
-$role = 'admin';
+$sidebarRole = $_SESSION['role'] ?? ($role ?? 'admin');
+$sidebarName = $_SESSION['nama'] ?? 'Administrator';
 ?>
 <!-- ==================== SIDEBAR (280px, padding 24, itemSpacing 4) ==================== -->
 <aside id="sidebar"
@@ -108,7 +113,7 @@ $role = 'admin';
             <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5M12 7v5l4 2"/></svg>
             <span class="min-w-0 flex-1 truncate">Riwayat</span>
         </a>
-        <?php if ($role === 'admin'): ?>
+        <?php if ($sidebarRole === 'admin'): ?>
         <!-- Section: PROSES KEGIATAN -->
         <p class="px-3 pb-2 pt-6 text-[11px] font-semibold uppercase tracking-[1px] text-white/60">
             Proses Kegiatan
@@ -143,11 +148,11 @@ $role = 'admin';
     <div class="border-t border-white/10 px-6 py-4">
         <div class="mb-3 flex items-center gap-3 rounded-[10px] bg-white/10 px-3 py-2.5">
             <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#FFCC70] text-sm font-bold text-[#22668D]">
-                A
+                <?= strtoupper(substr($sidebarName, 0, 1)) ?>
             </div>
             <div class="min-w-0 flex-1">
-                <p class="truncate text-[13px] font-semibold text-white">Administrator</p>
-                <p class="truncate text-[11px] text-white/60">admin@centralevent.io</p>
+                <p class="truncate text-[13px] font-semibold text-white"><?= e($sidebarName) ?></p>
+                <p class="truncate text-[11px] text-white/60"><?= e(ucfirst($sidebarRole)) ?></p>
             </div>
         </div>
 
