@@ -1,9 +1,4 @@
 <?php
-/**
- * Halaman Manajemen User & Keanggotaan Divisi.
- * Sumber desain: FigCraft "Manajemen User & Keanggotaan Divisi" (id 4690).
- * Semua data berasal dari database melalui function/func_manajamen_user.php.
- */
 
 include __DIR__ . '/../function/func_manajamen_user.php';
 
@@ -13,11 +8,19 @@ $pageTitle = 'Manajemen User';
 
 global $conn;
 
-($_POST['aksi'] ?? '') === 'tambah_user' && insertUser($conn, $_POST['nama'] ?? '', $_POST['email'] ?? '', $_POST['password'] ?? '', $_POST['role_global'] ?? 'anggota', $_POST['status_akun'] ?? 'aktif');
-($_POST['aksi'] ?? '') === 'edit_user' && updateUser($conn, $_POST['id'] ?? 0, $_POST['nama'] ?? '', $_POST['email'] ?? '', $_POST['password'] ?? '', $_POST['role_global'] ?? 'anggota', $_POST['status_akun'] ?? 'aktif');
-($_POST['aksi'] ?? '') === 'tambah_keanggotaan' && insertKeanggotaan($conn, $_POST['user_id'] ?? 0, $_POST['id_divisi'] ?? 0, $_POST['jabatan'] ?? 'anggota', $_POST['tanggal_bergabung'] ?? '');
-($_POST['aksi'] ?? '') === 'hapus_keanggotaan' && hapusKeanggotaan($conn, $_POST['id'] ?? 0);
-($_POST['aksi'] ?? '') === 'hapus_user' && hapusSemuaKeanggotaan($conn, $_POST['id'] ?? 0) && hapusUser($conn, $_POST['id'] ?? 0);
+if (($_POST['aksi'] ?? '') === 'tambah_user') {
+    insertUser($conn, $_POST['nama'] ?? '', $_POST['email'] ?? '', $_POST['password'] ?? '', $_POST['role_global'] ?? 'anggota', $_POST['status_akun'] ?? 'aktif');
+} elseif (($_POST['aksi'] ?? '') === 'edit_user') {
+    updateUser($conn, $_POST['id'] ?? 0, $_POST['nama'] ?? '', $_POST['email'] ?? '', $_POST['password'] ?? '', $_POST['role_global'] ?? 'anggota', $_POST['status_akun'] ?? 'aktif');
+} elseif (($_POST['aksi'] ?? '') === 'tambah_keanggotaan') {
+    insertKeanggotaan($conn, $_POST['user_id'] ?? 0, $_POST['id_divisi'] ?? 0, $_POST['jabatan'] ?? 'anggota', $_POST['tanggal_bergabung'] ?? '');
+} elseif (($_POST['aksi'] ?? '') === 'hapus_keanggotaan') {
+    hapusKeanggotaan($conn, $_POST['id'] ?? 0);
+} elseif (($_POST['aksi'] ?? '') === 'hapus_user') {
+    if (hapusSemuaKeanggotaan($conn, $_POST['id'] ?? 0)) {
+        hapusUser($conn, $_POST['id'] ?? 0);
+    }
+}
 
 $dataUser = showData();
 $divisiOptions = showDivisi();
@@ -25,8 +28,6 @@ $divisiOptions = showDivisi();
 $idTerpilih = (int) ($_GET['user'] ?? 0);
 $userTerpilih = $idTerpilih > 0 ? getUser($idTerpilih) : null;
 $panelKeanggotaan = $idTerpilih > 0 ? showKeanggotaan($idTerpilih) : [];
-
-$notifikasi = ambilPesan();
 
 include __DIR__ . '/../includes/header.php';
 ?>
@@ -38,14 +39,6 @@ include __DIR__ . '/../includes/header.php';
     <section class="overflow-y-auto pt-6">
 
         <section class="px-6 pb-10">
-
-            <!-- Notifikasi hasil aksi -->
-            <?php if ($notifikasi): ?>
-                <div class="mb-5 rounded-[10px] border px-4 py-3 text-sm font-medium <?= $notifikasi['ok'] ? 'border-emerald-200 bg-emerald-50 text-emerald-700' : 'border-red-200 bg-red-50 text-red-600' ?>"
-                    role="status">
-                    <?= e($notifikasi['pesan']) ?>
-                </div>
-            <?php endif; ?>
 
             <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
                 <button type="button" id="btnTambah"
@@ -223,9 +216,6 @@ include __DIR__ . '/../includes/header.php';
         <form method="post" id="formUser" class="space-y-4">
             <input type="hidden" name="aksi" id="formAksi" value="tambah_user">
             <input type="hidden" name="id" id="formId" value="0">
-            <?php if ($idTerpilih > 0): ?>
-                <input type="hidden" name="user_id" value="<?= $idTerpilih ?>">
-            <?php endif; ?>
 
             <label class="block">
                 <span class="mb-1.5 block text-xs font-medium text-muted">Nama</span>

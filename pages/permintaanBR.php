@@ -9,7 +9,6 @@ global $conn;
 ($_POST['aksi'] ?? '') === 'hapus_permintaan' && hapusPermintaanBarang($conn, $_POST['id'] ?? 0);
 
 $pageTitle = 'Permintaan Barang';
-$notifikasi = ambilPesanPermintaanBR();
 
 $divisiOptions = showDivisi();
 $inventarisOptions = showInventaris();
@@ -18,15 +17,6 @@ $filterDivisi = (int) ($_GET['divisi'] ?? 0);
 
 $semuaPermintaan = showData($filterDivisi);
 
-/* KPI admin */
-$warnaStatus = [
-    'Menunggu' => ['accent', 'clock'],
-    'Diproses' => ['primary', 'box'],
-    'Terpenuhi' => ['secondary', 'check'],
-    'Ditolak' => ['danger', 'x'],
-];
-
-/* Data untuk tampilan */
 $adminRequests = [];
 $anggotaRequests = [];
 
@@ -73,31 +63,19 @@ function requestStatusChip(string $status): string{
 }
 
 /* Role tampilan: session login, fallback ke 'ketua' */
-$roleTampilan = $_SESSION['role'] ?? 'ketua';
-if (!in_array($roleTampilan, ['admin', 'ketua', 'anggota'], true)) {
-    $roleTampilan = 'ketua';
+$role = $_SESSION['role'] ?? 'ketua';
+if (!in_array($role, ['admin', 'ketua', 'anggota'], true)) {
+    $role = 'ketua';
 }
-$role = $roleTampilan;
 
 include __DIR__ . '/../includes/header.php';
 ?>
 <!-- ==================== SIDEBAR ==================== -->
 <?php include __DIR__ . '/../includes/sidebar.php'; ?>
-<?php
-/* sidebar.php menetapkan $role = 'admin' secara hardcode — kembalikan ke role tampilan */
-$role = $roleTampilan;
-?>
 
 <!-- ==================== MAIN ==================== -->
 <main class="relative min-h-screen bg-cream lg:pl-[280px]">
     <section class="overflow-y-auto pt-6">
-
-        <?php if ($notifikasi): ?>
-            <div class="mx-6 mb-5 rounded-[10px] border px-4 py-3 text-sm font-medium <?= $notifikasi['ok'] ? 'border-emerald-200 bg-emerald-50 text-emerald-700' : 'border-red-200 bg-red-50 text-red-600' ?>"
-                role="status">
-                <?= e($notifikasi['pesan']) ?>
-            </div>
-        <?php endif; ?>
 
         <?php if ($role === 'admin' || $role === 'ketua'): ?>
             <!-- ============================================================

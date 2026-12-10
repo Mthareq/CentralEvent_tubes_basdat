@@ -4,15 +4,29 @@ include __DIR__ . '/../function/func_inventaris.php';
 
 global $conn;
 
-($_POST['aksi'] ?? '') === 'tambah_barang' && tambahBarang($conn, $_POST) && (header('Location: inventaris.php') OR die);
-($_POST['aksi'] ?? '') === 'edit_barang' && editBarang($conn, $_POST) && (header('Location: inventaris.php') OR die);
-($_POST['aksi'] ?? '') === 'hapus_barang' && hapusBarang($conn, $_POST['id'] ?? 0) && (header('Location: inventaris.php') OR die);
+if (($_POST['aksi'] ?? '') === 'tambah_barang') {
+    if (tambahBarang($conn, $_POST)) {
+        header('Location: inventaris.php');
+        exit;
+    }
+}
+
+if (($_POST['aksi'] ?? '') === 'edit_barang') {
+    if (editBarang($conn, $_POST)) {
+        header('Location: inventaris.php');
+        exit;
+    }
+}
+
+if (($_POST['aksi'] ?? '') === 'hapus_barang') {
+    if (hapusBarang($conn, $_POST['id'] ?? 0)) {
+        header('Location: inventaris.php');
+        exit;
+    }
+}
 
 $pageTitle = 'Inventaris';
 
-/* ---------------------------------------------------------------------------
- * Role & data dari database
- * ------------------------------------------------------------------------- */
 $role = $_SESSION['role'] ?? 'ketua';
 if (!in_array($role, ['admin', 'ketua', 'anggota'], true)) {
     $role = 'ketua';
@@ -21,7 +35,6 @@ if (!in_array($role, ['admin', 'ketua', 'anggota'], true)) {
 $urutkan = ($_GET['urutkan'] ?? '') === 'id' ? 'id' : 'stok';
 
 $adminItems   = showAdmin();
-$ketuaItems   = showData($urutkan);
 $anggotaItems = showAnggota($urutkan);
 
 $editId = (int) ($_GET['edit'] ?? 0);
@@ -43,9 +56,7 @@ require_once __DIR__ . '/../includes/header.php';
     <section class="overflow-y-auto pt-6">
 
         <?php if ($role === 'admin' || $role === 'ketua'): ?>
-            <!-- ============================================================
-                 ADMIN & KETUA — Manajemen Inventaris (Admin)
-                 ============================================================ -->
+            <!-- ADMIN & KETUA — Manajemen Inventaris (Admin) -->
             <section class="px-6 pb-10">
                 <!-- Form tambah -->
                 <div class="mt-5 rounded-2xl bg-white p-5 shadow-card">

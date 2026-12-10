@@ -2,17 +2,8 @@
 
 $pageTitle = 'Jobdesk';
 
-$adminRows    = [];
-$ketuaRows    = [];
-$anggotaTasks = [];
-$assignees    = [];
-$previews     = [];
-
 require_once __DIR__ . '/../function/func_jobdesk.php';
 
-// =========================================================================
-// PROSES TOMBOL AKSI (POST & GET)
-// =========================================================================
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (isset($_POST['aksi_tambah'])) {
         tambahJobdesk($_POST['id_divisi'], $_POST['judul'], $_POST['deskripsi'], $_POST['prioritas'], $_POST['deadline']);
@@ -50,15 +41,11 @@ if (!in_array($role, ['admin', 'ketua', 'anggota'], true)) {
     $role = 'admin';
 }
 
-// =========================================================================
-// ISI DATA KE VARIABEL ASLI
-// =========================================================================
 $filterDivisi    = $_GET['divisi'] ?? 'Semua Divisi';
 $filterStatus    = $_GET['status'] ?? 'Semua Status';
 $filterPrioritas = $_GET['prioritas'] ?? 'Semua Prioritas';
 
 $adminRows    = getAdminJobdesk($filterDivisi, $filterStatus, $filterPrioritas);
-$ketuaRows    = $adminRows;
 $anggotaTasks = getAnggotaTasks($_SESSION['user_id'] ?? 1);
 $previews     = getPreviewJobdesk();
 
@@ -130,7 +117,7 @@ require_once __DIR__ . '/../includes/header.php';
                                     </tr>
                                 </thead>
                                 <tbody class="divide-y divide-slate-100">
-                                    <?php foreach ($adminRows as $i => $row): ?>
+                                    <?php foreach ($adminRows as $row): ?>
                                         <?php $isSelected = (($row['id_jobdesk'] ?? 0) == $idDetail); ?>
                                         <tr class="<?= $isSelected ? 'bg-secondary/10' : 'transition hover:bg-cream/50' ?>">
                                             <td class="px-5 py-4">

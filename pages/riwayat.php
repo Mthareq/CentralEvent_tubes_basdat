@@ -1,26 +1,11 @@
 <?php
-/**
- * Halaman Riwayat Aktivitas & Audit Trail (FRONTEND SAJA).
- *
- * Sumber desain: FigCraft "Riwayat Aktivitas & Audit Trail Admin" (id 4018).
- * Header dan sidebar diambil apa adanya dari includes/header.php dan
- * includes/sidebar.php -- file tersebut tidak diubah.
- *
- * Data di bawah kosong; nanti diisi dari folder function/.
- */
 
 $pageTitle = 'Riwayat Aktivitas';
-$role      = 'admin'; // sesuai desain yang dipakai; header menentukan tampilannya
 
 include __DIR__ . '/../function/func_riwayat.php';
 
-/* ---------------------------------------------------------------------------
- * Data dari database
- * ------------------------------------------------------------------------- */
 $ringkasan = showRingkasan();
 
-// Setiap entri: ['waktu', 'inisial', 'nama', 'divisi', 'aktivitas',
-//                'referensi', 'referensiTone', 'dari', 'ke']
 $dataAktivitas = showData();
 
 // ['dari', 'sampai', 'total', 'halamanAktif', 'totalHalaman']

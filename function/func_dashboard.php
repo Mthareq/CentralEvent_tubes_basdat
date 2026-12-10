@@ -1,6 +1,7 @@
 <?php
 
 include "../config/config.php";
+include_once __DIR__ . "/func_riwayat.php";
 
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
@@ -40,18 +41,13 @@ function showAdminKpis() {
     $query = "SELECT 
                 (SELECT COUNT(*) FROM divisi) AS divisi,
                 (SELECT COUNT(*) FROM user WHERE status_akun = 'aktif') AS panitia,
-                (SELECT COUNT(*) FROM jobdesk) AS totalJobdesk,
-                (SELECT COUNT(*) FROM jobdesk WHERE id_status = 4) AS selesai,
                 (SELECT COUNT(*) FROM permintaan_barang WHERE id_status_permintaan = 1) AS menunggu";
     $row = mysqli_fetch_assoc(mysqli_query($conn, $query));
 
-    $persen = $row['totalJobdesk'] == 0 ? 0 : (int) round($row['selesai'] / $row['totalJobdesk'] * 100);
-
     return [
-        ['label' => 'Total Divisi', 'value' => (int) $row['divisi'], 'note' => 'Divisi terdaftar', 'noteTone' => 'muted', 'tone' => 'primary', 'icon' => 'layers', 'progress' => null],
-        ['label' => 'Total Panitia Aktif', 'value' => (int) $row['panitia'], 'note' => 'Akun aktif', 'noteTone' => 'success', 'tone' => 'secondary', 'icon' => 'users', 'progress' => null],
-        ['label' => 'Jobdesk Selesai', 'value' => $persen . '%', 'note' => $row['selesai'] . ' dari ' . $row['totalJobdesk'] . ' tugas', 'noteTone' => 'muted', 'tone' => 'primary', 'icon' => 'check', 'progress' => $persen],
-        ['label' => 'Permintaan Barang Menunggu', 'value' => (int) $row['menunggu'], 'note' => 'Belum diproses', 'noteTone' => 'accent', 'tone' => 'accent', 'icon' => 'box', 'progress' => null]
+        ['label' => 'Total Divisi', 'value' => (int) $row['divisi'], 'note' => 'Divisi terdaftar', 'noteTone' => 'muted', 'tone' => 'primary', 'icon' => 'layers'],
+        ['label' => 'Total Panitia Aktif', 'value' => (int) $row['panitia'], 'note' => 'Akun aktif', 'noteTone' => 'success', 'tone' => 'secondary', 'icon' => 'users'],
+        ['label' => 'Permintaan Barang Menunggu', 'value' => (int) $row['menunggu'], 'note' => 'Belum diproses', 'noteTone' => 'accent', 'tone' => 'accent', 'icon' => 'box']
     ];
 }
 
@@ -99,38 +95,16 @@ function showAdminDivisi() {
 }
 
 function showAdminActivities() {
-    global $conn;
-
-    $query = "SELECT r.aktivitas,
-                    r.waktu_aktivitas,
-                    u.nama AS nama_user,
-                    r.id_jobdesk,
-                    r.id_permintaan
-            FROM riwayat_aktivitas r
-            LEFT JOIN user u ON r.id_user = u.id_user
-            ORDER BY r.waktu_aktivitas DESC
-            LIMIT 5";
-    $result = mysqli_query($conn, $query);
+    $riwayat = array_slice(showData(), 0, 5);
     $data = [];
 
-    foreach ($result as $row) {
-        $tag = 'User';
-        $tone = 'secondary';
-
-        if ($row['id_jobdesk'] !== null) {
-            $tag = 'Jobdesk';
-            $tone = 'primary';
-        } elseif ($row['id_permintaan'] !== null) {
-            $tag = 'Permintaan';
-            $tone = 'accent';
-        }
-
+    foreach ($riwayat as $row) {
         $data[] = [
-            'user' => $row['nama_user'] ?? '-',
-            'time' => date('d/m/Y H:i', strtotime($row['waktu_aktivitas'])),
+            'user' => $row['nama'],
+            'time' => $row['waktu'],
             'text' => $row['aktivitas'],
-            'tag' => $tag,
-            'tone' => $tone
+            'tag' => $row['referensi'],
+            'tone' => $row['referensiTone']
         ];
     }
 

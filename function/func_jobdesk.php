@@ -9,7 +9,9 @@ if (session_status() === PHP_SESSION_NONE) {
 function getAllDivisi() {
     global $conn;
 
-    $query = "SELECT id_divisi, nama_divisi FROM divisi ORDER BY nama_divisi ASC";
+    $query = "SELECT id_divisi, nama_divisi 
+            FROM divisi 
+            ORDER BY nama_divisi ASC";
     $result = mysqli_query($conn, $query);
     $data = [];
 
@@ -23,7 +25,10 @@ function getAllDivisi() {
 function getAllUsers() {
     global $conn;
 
-    $query = "SELECT id_user, nama FROM user WHERE status_akun = 'aktif' ORDER BY nama ASC";
+    $query = "SELECT id_user, nama 
+            FROM user 
+            WHERE status_akun = 'aktif' 
+            ORDER BY nama ASC";
     $result = mysqli_query($conn, $query);
     $data = [];
 
@@ -225,15 +230,15 @@ function hapusJobdesk($idJobdesk) {
 
     // Hapus data relasi terlebih dahulu karena ada Foreign Key Constraint
     $query1 = "DELETE FROM penugasan
-               WHERE id_jobdesk = $idJobdesk";
+            WHERE id_jobdesk = $idJobdesk";
     mysqli_query($conn, $query1);
 
     $query2 = "DELETE FROM riwayat_aktivitas
-               WHERE id_jobdesk = $idJobdesk";
+            WHERE id_jobdesk = $idJobdesk";
     mysqli_query($conn, $query2);
 
     $query = "DELETE FROM jobdesk
-              WHERE id_jobdesk = $idJobdesk";
+            WHERE id_jobdesk = $idJobdesk";
     return mysqli_query($conn, $query);
 }
 
@@ -248,8 +253,8 @@ function tugaskanAnggota($idJobdesk, $idUserTarget, $peran) {
     }
 
     $queryCek = "SELECT id_penugasan
-                 FROM penugasan
-                 WHERE id_jobdesk = $idJobdesk AND id_user = $idUserTarget";
+                FROM penugasan
+                WHERE id_jobdesk = $idJobdesk AND id_user = $idUserTarget";
     $cek = mysqli_query($conn, $queryCek);
 
     if (mysqli_num_rows($cek) > 0) {
@@ -271,7 +276,7 @@ function tugaskanAnggota($idJobdesk, $idUserTarget, $peran) {
         $aktivitas = "Menugaskan $namaTarget sebagai $peran";
 
         $queryRiwayat = "INSERT INTO riwayat_aktivitas (id_user, id_jobdesk, aktivitas, nilai_baru, waktu_aktivitas)
-                         VALUES ($idAdmin, $idJobdesk, '$aktivitas', '$peranDb', NOW())";
+                        VALUES ($idAdmin, $idJobdesk, '$aktivitas', '$peranDb', NOW())";
         mysqli_query($conn, $queryRiwayat);
     }
 
@@ -284,9 +289,9 @@ function updateProgresAnggota($idJobdesk, $statusBaru) {
     $idUser = $_SESSION['user_id'] ?? $_SESSION['id_user'] ?? 1;
 
     $queryLama = "SELECT status_jobdesk.nama_status
-                  FROM jobdesk
-                  JOIN status_jobdesk ON jobdesk.id_status = status_jobdesk.id_status
-                  WHERE jobdesk.id_jobdesk = $idJobdesk";
+                FROM jobdesk
+                JOIN status_jobdesk ON jobdesk.id_status = status_jobdesk.id_status
+                WHERE jobdesk.id_jobdesk = $idJobdesk";
     $resLama = mysqli_query($conn, $queryLama);
     $rowLama = mysqli_fetch_assoc($resLama);
     $statusLama = $rowLama['nama_status'] ?? '';
@@ -300,8 +305,8 @@ function updateProgresAnggota($idJobdesk, $statusBaru) {
     $idStatus = $rowSt['id_status'] ?? 1;
 
     $query = "UPDATE jobdesk
-              SET id_status = $idStatus
-              WHERE id_jobdesk = $idJobdesk";
+            SET id_status = $idStatus
+            WHERE id_jobdesk = $idJobdesk";
     $update = mysqli_query($conn, $query);
 
     if ($update) {
@@ -312,7 +317,7 @@ function updateProgresAnggota($idJobdesk, $statusBaru) {
         $aktivitas = "$namaUser mengubah status → $statusBaru";
 
         $queryRiwayat = "INSERT INTO riwayat_aktivitas (id_user, id_jobdesk, aktivitas, nilai_lama, nilai_baru, waktu_aktivitas)
-                         VALUES ($idUser, $idJobdesk, '$aktivitas', '$statusLama', '$statusBaru', NOW())";
+                        VALUES ($idUser, $idJobdesk, '$aktivitas', '$statusLama', '$statusBaru', NOW())";
         mysqli_query($conn, $queryRiwayat);
     }
 

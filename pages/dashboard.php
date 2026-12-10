@@ -1,81 +1,30 @@
 <?php
 
-
 $pageTitle = 'Dashboard';
 
-/* ---------------------------------------------------------------------------
- * Role & data (kosong — akan disediakan function/func_dashboard.php)
- * ------------------------------------------------------------------------- */
-$role = 'admin';
+include __DIR__ . '/../function/func_dashboard.php';
 
-$adminKpis       = []; // ['label', 'value', 'note', 'noteTone', 'tone', 'icon', 'progress' => null|0-100]
-$adminDivisi     = []; // ['divisi', 'koordinator', 'totalTugas', 'status', 'tone']
-$adminActivities = []; // ['user', 'time', 'text', 'tag', 'tone']
+$role = getRole();
 
-// Fallback: tetap tampilkan 4 kartu dengan nilai 0 saat data belum ada.
-if (empty($adminKpis)) {
-    $adminKpis = [
-        ['label' => 'Total Divisi', 'value' => 0, 'note' => 'Belum ada data', 'noteTone' => 'muted', 'tone' => 'primary',   'icon' => 'layers', 'progress' => null],
-        ['label' => 'Total Panitia Aktif', 'value' => 0, 'note' => 'Belum ada data', 'noteTone' => 'muted', 'tone' => 'secondary', 'icon' => 'users',  'progress' => null],
-        ['label' => 'Jobdesk Selesai', 'value' => '0%', 'note' => 'Belum ada data', 'noteTone' => 'muted', 'tone' => 'primary',   'icon' => 'check',  'progress' => 0],
-        ['label' => 'Permintaan Barang Menunggu', 'value' => 0, 'note' => 'Belum ada data', 'noteTone' => 'muted', 'tone' => 'accent',    'icon' => 'box',    'progress' => null],
-    ];
-}
+$adminKpis       = showAdminKpis();
+$adminDivisi     = showAdminDivisi();
+$adminActivities = showAdminActivities();
 
-$ketuaDivision  = 'Divisi Logistik';
-$ketuaSummary   = [
-    'title' => 'Ringkasan Operasional Divisi Logistik',
-    'desc'  => 'Kelola distribusi tugas anggota, pantau tenggat waktu perlengkapan, dan tinjau pengajuan barang divisi.',
-];
-$ketuaKpis      = []; // ['label', 'value', 'note', 'tone', 'icon']
-$ketuaJobdesk   = []; // ['title', 'priority', 'team' => [], 'deadline', 'status']
-$ketuaPengajuan = []; // ['title', 'by', 'status', 'tone']
-$ketuaPantauan  = []; // ['divisi', 'koordinator', 'progress', 'tone']
-
-// Fallback: tetap tampilkan 3 kartu metrik divisi dengan nilai 0 saat data belum ada.
-if (empty($ketuaKpis)) {
-    $ketuaKpis = [
-        ['label' => 'Jobdesk Divisi Logistik', 'value' => 0, 'note' => 'Belum ada data', 'tone' => 'secondary', 'icon' => 'check'],
-        ['label' => 'Belum Ditugaskan',       'value' => 0, 'note' => 'Belum ada data', 'tone' => 'accent',    'icon' => 'user-plus'],
-        ['label' => 'Permintaan Barang Divisi', 'value' => 0, 'note' => 'Belum ada data', 'tone' => 'secondary', 'icon' => 'box'],
-    ];
-}
+$ketuaSummary   = showKetuaSummary();
+$ketuaKpis      = showKetuaKpis();
+$ketuaJobdesk   = showKetuaJobdesk();
+$ketuaPengajuan = showKetuaPengajuan();
+$ketuaPantauan  = showKetuaPantauan();
 
 $anggotaSummary = [
     'title' => 'Ringkasan Tugas Saya',
     'desc'  => 'Perbarui progres tugas Anda atau ajukan kebutuhan barang ke Divisi Logistik.',
 ];
-$anggotaKpis    = []; // ['label', 'value', 'note', 'tone', 'icon', 'highlight']
-$anggotaTasks   = []; // ['divisi', 'peran', 'priority', 'title', 'desc', 'deadline', 'status']
-$anggotaAllRows = []; // ['title', 'divisi', 'team' => [], 'status']
-
-// Fallback: tetap tampilkan 3 kartu metrik dengan nilai 0 saat data belum ada.
-if (empty($anggotaKpis)) {
-    $anggotaKpis = [
-        ['label' => 'Tugas Saya Aktif', 'value' => 0, 'note' => 'Belum ada data', 'tone' => 'secondary', 'icon' => 'check',    'highlight' => false],
-        ['label' => 'Mendekati Deadline', 'value' => 0, 'note' => 'Belum ada data', 'tone' => 'accent',    'icon' => 'clock',   'highlight' => true],
-        ['label' => 'Pengajuan Barang Saya', 'value' => 0, 'note' => 'Belum ada data', 'tone' => 'secondary', 'icon' => 'box',  'highlight' => false],
-    ];
-}
+$anggotaKpis    = showAnggotaKpis();
+$anggotaTasks   = showAnggotaTasks();
+$anggotaAllRows = showAnggotaAllRows();
 
 require_once __DIR__ . '/../includes/header.php';
-include __DIR__ . '/../function/func_dashboard.php';
-
-$role = getRole();
-
-$adminKpis = showAdminKpis();
-$adminDivisi = showAdminDivisi();
-$adminActivities = showAdminActivities();
-
-$ketuaSummary = showKetuaSummary();
-$ketuaKpis = showKetuaKpis();
-$ketuaJobdesk = showKetuaJobdesk();
-$ketuaPengajuan = showKetuaPengajuan();
-$ketuaPantauan = showKetuaPantauan();
-
-$anggotaKpis = showAnggotaKpis();
-$anggotaTasks = showAnggotaTasks();
-$anggotaAllRows = showAnggotaAllRows();
 ?>
 <!-- ==================== MAIN ==================== -->
 <main class="relative min-h-screen bg-cream font-sans text-ink antialiased lg:pl-[280px]">
@@ -93,7 +42,7 @@ $anggotaAllRows = showAnggotaAllRows();
             <section class="px-6 pb-10">
 
                 <!-- Ringkasan metrik admin -->
-                <div class="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                <div class="mb-6 grid grid-cols-1 gap-4 md:grid-cols-3">
                     <?php foreach ($adminKpis as $kpi): ?>
                         <div class="rounded-2xl border border-secondary/50 bg-white p-5 shadow-card">
                             <div class="flex items-start justify-between gap-3">
@@ -106,11 +55,6 @@ $anggotaAllRows = showAnggotaAllRows();
                                 <p class="text-4xl font-bold text-primary"><?= e($kpi['value']) ?></p>
                                 <?= chip($kpi['note'], $kpi['noteTone'] ?? 'muted') ?>
                             </div>
-                            <?php if (isset($kpi['progress'])): ?>
-                                <div class="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-secondary/40">
-                                    <div class="h-full rounded-full bg-primary" style="width: <?= (float) $kpi['progress'] ?>%"></div>
-                                </div>
-                            <?php endif; ?>
                         </div>
                     <?php endforeach; ?>
                 </div>

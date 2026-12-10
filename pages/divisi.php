@@ -1,36 +1,32 @@
 <?php
 
 include __DIR__ . '/../function/func_divisi.php';
-global $conn;
 
-($_POST['aksi'] ?? '') === 'tambah_divisi' && tambahDivisi($conn, $_POST['nama_divisi'] ?? '', $_POST['deskripsi'] ?? '');
-($_POST['aksi'] ?? '') === 'edit_divisi' && editDivisi($conn, $_POST['id'] ?? 0, $_POST['nama_divisi'] ?? '', $_POST['deskripsi'] ?? '');
-($_POST['aksi'] ?? '') === 'hapus_divisi' && hapusDivisi($conn, $_POST['id'] ?? 0);
+if (($_POST['aksi'] ?? '') === 'tambah_divisi') {
+    tambahDivisi($conn, $_POST['nama_divisi'] ?? '', $_POST['deskripsi'] ?? '');
+}
+
+if (($_POST['aksi'] ?? '') === 'edit_divisi') {
+    editDivisi($conn, $_POST['id'] ?? 0, $_POST['nama_divisi'] ?? '', $_POST['deskripsi'] ?? '');
+}
+
+if (($_POST['aksi'] ?? '') === 'hapus_divisi') {
+    hapusDivisi($conn, $_POST['id'] ?? 0);
+}
 
 $pageTitle = 'Manajemen Divisi';
 
 $dataDivisi = showData();
 $totalDivisi = count($dataDivisi);
-$notifikasi = ambilPesanDivisi();
 
 include __DIR__ . '/../includes/header.php';
 ?>
-<!-- ==================== SIDEBAR ==================== -->
 <?php include __DIR__ . '/../includes/sidebar.php'; ?>
 
-<!-- ==================== MAIN ==================== -->
 <main class="relative min-h-screen bg-cream lg:pl-[280px]">
     <section class="overflow-y-auto pt-6">
 
         <section class="px-6 pb-10">
-
-            <!-- Notifikasi hasil aksi -->
-            <?php if ($notifikasi): ?>
-                <div class="mb-5 rounded-[10px] border px-4 py-3 text-sm font-medium <?= $notifikasi['ok'] ? 'border-emerald-200 bg-emerald-50 text-emerald-700' : 'border-red-200 bg-red-50 text-red-600' ?>"
-                    role="status">
-                    <?= e($notifikasi['pesan']) ?>
-                </div>
-            <?php endif; ?>
 
             <!-- Form tambah divisi -->
             <div class="mb-5 rounded-2xl border border-secondary/40 bg-white p-5 shadow-card">

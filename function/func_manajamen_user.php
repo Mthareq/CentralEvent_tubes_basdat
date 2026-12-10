@@ -48,8 +48,7 @@ function showKeanggotaan($idUser) {
                     anggota_divisi.tanggal_bergabung
             FROM anggota_divisi
             LEFT JOIN divisi ON anggota_divisi.id_divisi = divisi.id_divisi
-            WHERE anggota_divisi.id_user = $idUser
-            ORDER BY anggota_divisi.tanggal_bergabung, divisi.nama_divisi";
+            WHERE anggota_divisi.id_user = $idUser";
     $result = mysqli_query($conn, $query);
     $data = [];
 
@@ -63,7 +62,9 @@ function showKeanggotaan($idUser) {
 function getUser($id) {
     global $conn;
 
-    $query = "SELECT id_user, nama, email, role_global, status_akun FROM user WHERE id_user = $id LIMIT 1";
+    $query = "SELECT id_user, nama, email, role_global, status_akun
+            FROM user 
+            WHERE id_user = $id LIMIT 1";
     $result = mysqli_query($conn, $query);
 
     return mysqli_fetch_assoc($result);
@@ -87,11 +88,13 @@ function updateUser($conn, $id, $nama, $email, $password, $role, $status) {
     global $conn;
 
     if ($password === '') {
-        $query = "UPDATE user SET nama = '$nama', email = '$email', role_global = '$role', status_akun = '$status' 
-        WHERE id_user = $id";
+        $query = "UPDATE user 
+            SET nama = '$nama', email = '$email', role_global = '$role', status_akun = '$status' 
+            WHERE id_user = $id";
     } else {
-        $query = "UPDATE user SET nama = '$nama', email = '$email', password = '$password', role_global = '$role', status_akun = '$status' 
-        WHERE id_user = $id";
+        $query = "UPDATE user 
+            SET nama = '$nama', email = '$email', password = '$password', role_global = '$role', status_akun = '$status' 
+            WHERE id_user = $id";
     }
 
     return mysqli_query($conn, $query);
@@ -100,39 +103,36 @@ function updateUser($conn, $id, $nama, $email, $password, $role, $status) {
 function hapusUser($conn, $id) {
     global $conn;
 
-    $query = "DELETE FROM user WHERE id_user = $id";
+    $query = "DELETE FROM user 
+            WHERE id_user = $id";
     return mysqli_query($conn, $query);
 }
 
 function insertKeanggotaan($conn, $idUser, $idDivisi, $jabatan, $tanggal) {
     global $conn;
 
-    mysqli_query($conn, "DELETE FROM anggota_divisi WHERE id_user = $idUser");
+    mysqli_query($conn, "DELETE FROM anggota_divisi 
+                        WHERE id_user = $idUser");
 
-    $query = "INSERT INTO anggota_divisi(id_user, id_divisi, jabatan, tanggal_bergabung) VALUES ($idUser, $idDivisi, '$jabatan', '$tanggal')";
+    $query = "INSERT INTO anggota_divisi(id_user, id_divisi, jabatan, tanggal_bergabung) 
+            VALUES ($idUser, $idDivisi, '$jabatan', '$tanggal')";
     return mysqli_query($conn, $query);
 }
 
 function hapusKeanggotaan($conn, $id) {
     global $conn;
 
-    $query = "DELETE FROM anggota_divisi WHERE id_anggota_divisi = $id";
+    $query = "DELETE FROM anggota_divisi
+            WHERE id_anggota_divisi = $id";
     return mysqli_query($conn, $query);
 }
 
 function hapusSemuaKeanggotaan($conn, $idUser) {
     global $conn;
 
-    $query = "DELETE FROM anggota_divisi WHERE id_user = $idUser";
+    $query = "DELETE FROM anggota_divisi 
+            WHERE id_user = $idUser";
     return mysqli_query($conn, $query);
-}
-
-
-function ambilPesan() {
-    $pesan = $_SESSION['notifikasi'] ?? null;
-    unset($_SESSION['notifikasi']);
-
-    return $pesan;
 }
 
 function inisial($nama) {
